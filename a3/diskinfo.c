@@ -47,7 +47,7 @@ int main(int argc, char *argv[])
 
 	fd = open(argv[1], O_RDWR);
 	fstat(fd, &sb);
-	printf("Size: %lu\n\n", (uint64_t)sb.st_size);
+	// printf("Size: %lu\n\n", (uint64_t)sb.st_size);
 
 	char * p = mmap(NULL, sb.st_size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0); // p points to the starting pos of your mapped memory
 	if (p == MAP_FAILED) {
@@ -55,8 +55,9 @@ int main(int argc, char *argv[])
 		exit(1);
 	}
 	char* d = p;
+	char* g = p;
 
-//START
+	//START
     // char *os_size;
     // os_size = (char *) malloc(10);
 
@@ -100,31 +101,62 @@ int main(int argc, char *argv[])
 
 	//Free size of disk
 	int free_size = 0;
-	int sector_count = 
 
-	printf("Free size of the disk:");
+	for(int i =2; i<total-31; i++){
+		int check_num;
+		
+		if(i % 2 ==0){
+			int min = p[512 + 1 + (3*i/2)] & 0x0F;
+			int addition = p[512 + (3*i/2) ] & 0xFF;
+			check_num = (min << 8) + addition;
+		}else{
+			int max = p[512 + (3*i/2)] & 0xF0;
+			int addition = p[512 +1 + (3*i/2)] & 0xFF;
+			check_num = (max >>4) + (addition << 4);
+		}
 
-	// if( = 0x00){
-	// 	free_size ++;
-	// }
+		if(check_num == 0x00){
+			free_size ++;
+		}
+	}
 
-	printf("\n");
-
-
+	free_size = free_size*512;
+	printf("Free size of the disk:%d\n\n",free_size);
 
 	printf("==============\n");
-	printf("The number of files in the disk:\n\n");
+	
+	//Number of files
+	int file_num = 0;
+	int cur = 19*512;
+	g+= 19*512;
+	char *fname = malloc(sizeof(char));
+
+	while(cur < 33*512){
+
+		for(int i=0; i< 8; i++){
+			fname[i] = p[cur + i];
+		}
+		
+		if(p[cur + 11] == 0x0F || fname[0] == 0x00 || fname[0] == 0xE5 || (p[cur+11] & 0x08) == 0x08){
+			cur+= 32;
+		}else{
+			file_num ++;
+			cur+= 32;
+		}
+		
+	}
+
+
+
+
+	printf("The number of files in the disk:%d\n\n",file_num);
 	printf("=============\n");
 
-	printf("Free size of the disk:");
-	printf("%d",p[16]);
-	printf("\n\n");
+	int fat_num = p[16];
+	printf("Number of FAT copies:%d\n",fat_num);
 
-
-	printf("Sectors per FAT:");
-	printf("%d",p[22]);
-	printf("%d",p[23]);
-	printf("\n\n");
+	int sec_per_fat = p[22] + (p[23] <<8);
+	printf("Sectors per FAT:%d\n\n",sec_per_fat);
 	
 	//p[0] = 0x00; // an example to manipulate the memory, be careful when you try to uncomment this line because your image will be modified
 	
@@ -133,28 +165,3 @@ int main(int argc, char *argv[])
 	close(fd);
 	return 0;
 }
-
-
-
-//TEST AREA
-
-
-
-
-	// //Number of FAT copy//
-	// printf("Number of F
-	//Label of Disk
-	// char* disk_label;
-	// disk_label = (char*) malloc (12);
-	
-	// for(int i =43; i<54; i++){
-    //     int j = 0;
-	// 	disk_label[j] = p[i];
-	// 	j++;
-    // }
-
-
-
-	//Free size of disk
-	// printf("Free size of the disk:\n\n");
-	// printf("Sectors per FAT:\n");
