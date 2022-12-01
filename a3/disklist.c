@@ -38,7 +38,22 @@ void print_date_time(char * directory_entry_startPos){
 	return ;	
 }
 
-// static unsigned int bytes_per_sector;
+static unsigned int bytes_per_sector;
+
+int get_file_size(char* input){
+	char* d;  //(19*512 = 9728)
+	d += 9728;
+	int size = (d[28])+ (d[29] <<8) + (d[30] <<16) + (d[31]<<24);
+
+	printf("file size:%d\n",size);
+}
+
+void* print_info(char* data){
+	char* information = malloc(sizeof(char));
+
+	int cur = 9728; //(19*512 = 9728)
+	
+}
 
 
 // Please remember to give write permission to your argv[1] (the image you want map) by using chmod (if it doest not have the write permission by default), otherwise you will fail the map.
@@ -56,8 +71,7 @@ int main(int argc, char *argv[])
 		printf("Error: failed to map memory\n");
 		exit(1);
 	}
-
-    
+	
 
     //p[0] = 0x00; // an example to manipulate the memory, be careful when you try to uncomment this line because your image will be modified
 	
