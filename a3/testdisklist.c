@@ -122,7 +122,8 @@ int main(int argc, char *argv[]){
 	// int address=9728;
 	// get_file_size(data, address);
 
+	// printf("==================\n");
 	print_files(data);
 
     munmap(data, file_stat.st_size);
-  }
+}
