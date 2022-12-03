@@ -29,6 +29,23 @@ int get_file_size(char *data, int address){
     return b0 + b1 + b2 + b3;
 }
 
+/*Gets the value in FAT1 for the given index.*/
+int get_value(int index, char *data){
+   	int value;
+   	if(index % 2 == 0){
+   		//even index low four bits in 1+3n/2 and 8 bits in 3n/2
+    	int low = data[512 + 1+(3*index/2)] & 0x0F; //mask out the high bits 
+    	int other = data[512 + (3*index/2)] & 0xFF; //needed to mask out other bits as I had strange output of 0xffffff81 instead of 0x81
+    	value = (low << 8) + other; 
+    } else{
+    	//high four bits in 3n/2 and 8 bits in 1+3n/2
+    	int high = data[512 + (3*index/2)] & 0xF0;
+    	int other = data[512 + 1+(3*index/2)] & 0xFF;
+    	value = (high >> 4) + (other << 4);
+    }
+    return value;
+}
+
 /*Writes the contents of the input file to the disk image and updates the FAT entries.*/
 void write_to_file(int cluster, char *data, char *in_file, int file_size){
 	int next_cluster = get_value(cluster, data);
@@ -54,23 +71,6 @@ void write_to_file(int cluster, char *data, char *in_file, int file_size){
 	}
 	fclose(out_file);
 	return;
-}
-
-/*Gets the value in FAT1 for the given index.*/
-int get_value(int index, char *data){
-   	int value;
-   	if(index % 2 == 0){
-   		//even index low four bits in 1+3n/2 and 8 bits in 3n/2
-    	int low = data[512 + 1+(3*index/2)] & 0x0F; //mask out the high bits 
-    	int other = data[512 + (3*index/2)] & 0xFF; //needed to mask out other bits as I had strange output of 0xffffff81 instead of 0x81
-    	value = (low << 8) + other; 
-    } else{
-    	//high four bits in 3n/2 and 8 bits in 1+3n/2
-    	int high = data[512 + (3*index/2)] & 0xF0;
-    	int other = data[512 + 1+(3*index/2)] & 0xFF;
-    	value = (high >> 4) + (other << 4);
-    }
-    return value;
 }
 
 /*Searches the root directory for the given file.*/
