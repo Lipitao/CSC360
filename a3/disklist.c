@@ -43,13 +43,13 @@ void print_date_time(char * directory_entry_startPos){
 
 static unsigned int bytes_per_sector;
 
-void remove_spaces(char* s) {
-    char* d = s;
-    do {
-        while (*d == ' ') {
-            ++d;
+void remove_spaces(char* data){
+    char* fixed = data;
+    do{
+    	while (*fixed == ' '){
+            ++fixed;
         }
-    } while (*s++ = *d++);
+    }while (*data++ = *fixed++);
 }
 
 //Get the file size
@@ -71,24 +71,81 @@ int getLogicalCluster(char* data){
 void sub_dir(char* data, int logical_cluster){
 	
 	int cur = (logical_cluster + 31) * 512; 
+	int cluster = data[cur +26] + ((data[cur+27])<<8);
+	int sub_count = 0;
+	int subArray[224];
+	char* subFileName = calloc(1,sizeof(char)*8);
+	char* Dname = malloc(sizeof(char));
 
 	while(data[cur] != 0x00){
-		if(data[cur] == 0xE5 || (data[cur + 11] & 0x08) == 0x08){
+		if(data[cur] == 0xE5 || (data[cur + 11] & 0x08) == 0x08 || data[cur] == '.' || cluster == 1 || cluster == 0){
     		cur += 32;
     		continue;
     	}
+
+    	char *filename = malloc(sizeof(char)); 
+    	char type;
+    	int i = 0;
+		int g = 0;
+
+    	for(i = 0; i < 8; i++){
+    		if(data[cur + i] == ' '){
+    			continue;
+    		}
+    		filename[i] = data[cur + i];
+    		g++;
+    	}
+    	filename[g] = '.';
+    	g = 8-g;
+    	
+    	for(i = 8; i < 12; i++){
+    		filename[i+1-g] = data[cur + i];
+    	}
+
+    	// for(i = 0; i < 3; i++){
+    	// 	filename[i+9] = data[cur + 9 + i];
+    	// }
+		
+		//process the data based on the type
+		if((data[cur + 11] & 0x10) == 0x10){
+			subArray[sub_count] = cur;
+    		type = 'D';
+			sub_count++;
+    	} else{
+    		type = 'F';
+    	}
+
+    	int file_size = get_file_size(data, cur);
+		remove_spaces(filename);
+
+		//print the details of the file
 		
 		
-		int cluster = data[cur +26] + ((data[cur+27])<<8);
-
-		if(cluster != 1 && cluster != 0){
-			cur+= 32;
-			continue;
-		}
-
-		char*sub_data = data + (cluster + 31) *512;
+		printf("%c %10d %20s   ",type, file_size, filename);
+		print_date_time(data + cur);
+		
+   		cur += 32;
 	}
-	
+	printf("==================\n");
+
+	for(int i = 0; i < sub_count; i++) {
+		int position = subArray[i];
+		
+		//alloct the memory for the sub file name
+		char* subFileName = calloc(1,sizeof(char)*8); 
+		
+		for(int j = 0; j < 8; j++){
+    		if(data[position + j] == ' '){
+    			continue;
+    		}
+    		subFileName[j] = data[position + j];
+			// Dname[j] = data[position + j];
+    	} 
+		int logical_cluster = getLogicalCluster(p + position);
+		// printf("%d==================\n",Dname);
+		sub_dir(data,logical_cluster);
+	}
+
 }
 
 //print out file/directory, file size, filename, creation date and times
@@ -98,6 +155,7 @@ void print_list(char *data){
 	int sub_count = 0;
 	int subArray[224];
 	char* subFileName = calloc(1,sizeof(char)*8);
+	char* Dname = malloc(sizeof(char));
 
 	//if not empty
     while(data[cur] != 0x00){
@@ -118,49 +176,56 @@ void print_list(char *data){
     		g++;
     	}
     	filename[g] = '.';
+    	
     	g = 8-g;
     	
     	for(i = 8; i < 12; i++){
     		filename[i+1-g] = data[cur + i];
     	}
+
+    	// for(i = 0; i < 3; i++){
+    	// 	filename[i+9] = data[cur + 9 + i];
+    	// }
 		
 		//process the data based on the type
 		if((data[cur + 11] & 0x10) == 0x10){
 			subArray[sub_count] = cur;
     		type = 'D';
-			sub_count ++;
+			sub_count++;
     	} else{
     		type = 'F';
     	}
 
     	int file_size = get_file_size(data, cur);
 
+		remove_spaces(filename);
+
 		//print the details of the file
 		printf("%c %10d %20s   ",type, file_size, filename);
 
 		print_date_time(data + cur);
 		
-
+		
    		cur += 32;
     }
-	printf("==================\n");	
-	printf("Number of sub-directory exist: %d \n", sub_count);
 	printf("==================\n");
-	
-
-	
-	// for(int i = 0; i < sub_count; i++) {
-	// 	int pos = subArray[i];
-	// 	char* subFileName = calloc(1,sizeof(char)*8);
-	// 	for(int j = 0; j < 8; j++){
-    // 		if(data[pos+ j] == ' '){
-    // 			continue;
-    // 		}
-    // 		subFileName[i] = data[pos+j];
-    // 	}
-	// 	int logical_cluster = getLogicalCluster(p + pos);
-	// 	sub_dir(data,logical_cluster);
-	// }
+	for(int i = 0; i < sub_count; i++) {
+		int position = subArray[i];
+		
+		//alloct the memory for the sub file name
+		char* subFileName = calloc(1,sizeof(char)*8); 
+		
+		for(int j = 0; j < 8; j++){
+    		if(data[position + j] == ' '){
+    			continue;
+    		}
+    		subFileName[j] = data[position + j];
+			// Dname[j] = data[position + j];
+    	} 
+		int logical_cluster = getLogicalCluster(p + position);
+		// printf("%d==================\n",Dname);
+		sub_dir(data,logical_cluster);
+	}
 
     return;
 }
@@ -194,36 +259,3 @@ int main(int argc, char *argv[]){
 	close(fd);
 	return 0;
 }
-
-
-
-
-
-
-
-
-
-
-//TEST
-
-// void sub_dir(char* data,int logical_cluster){
-// 	int cur = (logical_cluster + 31) * 512; 
-
-// 	while(data[cur] != 0x00){
-// 		if(data[cur] == 0xE5 || (data[cur + 11] & 0x08) == 0x08){
-//     		cur += 32;
-//     		continue;
-//     	}
-		
-		
-// 		int cluster = data[cur +26] + ((data[cur+27])<<8);
-
-// 		if(cluster != 1 && cluster != 0){
-// 			cur+= 32;
-// 			continue;
-// 		}
-
-// 		char*sub_data = data + (cluster + 31) *512;
-// 	}
-	
-// }
