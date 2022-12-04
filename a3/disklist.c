@@ -52,7 +52,7 @@ void remove_spaces(char* s) {
     } while (*s++ = *d++);
 }
 
-//Get tshe file size
+//Get the file size
 int get_file_size(char *data, int cur){
 	//Get file size
     int size = (((data[cur+28] & 0XF0 >> 4) + (data[cur+28] & 0x0F << 4))) + (((data[cur+29] & 0XF0 >> 4) + (data[cur+29] & 0x0F << 4)) << 8) + (((data[cur+30] & 0XF0 >> 4) + (data[cur+30] & 0x0F << 4)) << 16) + ((data[cur+31] & 0XF0 >> 4) + (data[cur+31] & 0x0F << 4) << 24);
@@ -60,6 +60,7 @@ int get_file_size(char *data, int cur){
 	return size;
 }
 
+//Get the logical cluster
 int getLogicalCluster(char* data){
 	
 	int clr = data[26] + (data[27] << 8);
@@ -98,6 +99,7 @@ void print_list(char *data){
 	int subArray[224];
 	char* subFileName = calloc(1,sizeof(char)*8);
 
+	//if not empty
     while(data[cur] != 0x00){
 		if(data[cur] == 0xE5 || (data[cur + 11] & 0x08) == 0x08){
     		cur += 32;
@@ -122,6 +124,7 @@ void print_list(char *data){
     		filename[i+1-g] = data[cur + i];
     	}
 		
+		//process the data based on the type
 		if((data[cur + 11] & 0x10) == 0x10){
 			subArray[sub_count] = cur;
     		type = 'D';
@@ -132,6 +135,7 @@ void print_list(char *data){
 
     	int file_size = get_file_size(data, cur);
 
+		//print the details of the file
 		printf("%c %10d %20s   ",type, file_size, filename);
 
 		print_date_time(data + cur);
@@ -145,18 +149,18 @@ void print_list(char *data){
 	
 
 	
-	for(int i = 0; i < sub_count; i++) {
-		int pos = subArray[i];
-		char* subFileName = calloc(1,sizeof(char)*8);
-		for(int j = 0; j < 8; j++){
-    		if(data[pos+ j] == ' '){
-    			continue;
-    		}
-    		subFileName[i] = data[pos+j];
-    	}
-		int logical_cluster = getLogicalCluster(p + pos);
-		sub_dir(data,logical_cluster);
-	}
+	// for(int i = 0; i < sub_count; i++) {
+	// 	int pos = subArray[i];
+	// 	char* subFileName = calloc(1,sizeof(char)*8);
+	// 	for(int j = 0; j < 8; j++){
+    // 		if(data[pos+ j] == ' '){
+    // 			continue;
+    // 		}
+    // 		subFileName[i] = data[pos+j];
+    // 	}
+	// 	int logical_cluster = getLogicalCluster(p + pos);
+	// 	sub_dir(data,logical_cluster);
+	// }
 
     return;
 }

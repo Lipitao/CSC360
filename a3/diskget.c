@@ -40,7 +40,7 @@ void print_date_time(char * directory_entry_startPos){
 	return ;	
 }
 
-//Get tshe file size
+//Get the file size
 int get_file_size(char *data, int cur){
 	//Get file size
     int size = (((data[cur+28] & 0XF0 >> 4) + (data[cur+28] & 0x0F << 4))) + (((data[cur+29] & 0XF0 >> 4) + (data[cur+29] & 0x0F << 4)) << 8) + (((data[cur+30] & 0XF0 >> 4) + (data[cur+30] & 0x0F << 4)) << 16) + ((data[cur+31] & 0XF0 >> 4) + (data[cur+31] & 0x0F << 4) << 24);
@@ -82,7 +82,7 @@ int get_file(char* data, char* input_file){
     	}
 
 		//compare the filename with the input file name
-		if(strcmp(filename, input_file) == 0){
+		if(strcmp(input_file, filename) == 0){
 			return cur;
 		}
 
@@ -93,8 +93,15 @@ int get_file(char* data, char* input_file){
 	return 0;
 }
 
+void capitalize(char* cap_re_file){
+	int i = 0;
+	while(cap_re_file[i]) {
+      	cap_re_file[i] = toupper(cap_re_file[i]);
+      	i++;
+   	}
+}
 
-
+//check number from fat
 int check_fat(char* data, int i){
 
 	int check_num;
@@ -188,20 +195,18 @@ int main(int argc, char *argv[]){
 
 	//if the input passes all requirements
 	//Capitalize the filename
-	int i = 0;
-	while(input_file[i]) {
-      input_file[i] = toupper(input_file[i]);
-      i++;
-   	}
+	capitalize(input_file);
 
+	//start to copy the file
 	int result;
 	result = get_file(p, input_file);
 	printf("File has been copied\n\n");
 
+	//exit file if cannot found
 	if(result == 0){
 		printf("File not found\n");
 		exit(1);
-	}else{
+	}else{ //process the file
 		int size = get_file_size(p, result);
 		int log_c = p[26 + result] + (p[27+ result]<<8) & 0xFF;
 		output_file(p, input_file, size, log_c);
