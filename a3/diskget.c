@@ -68,7 +68,12 @@ int get_file(char* data, char* input_file){
     		filename[i] = data[cur + i];
     		g++;
     	}
-    	filename[g] = '.';
+    	
+    	// for(i = 0; i < 3; i++){
+    	// 	filename[i+9] = data[cur + 9 + i];
+    	// }
+
+		filename[g] = '.';
     	g = 8-g;
     	
     	for(i = 8; i < 12; i++){
@@ -183,7 +188,7 @@ int main(int argc, char *argv[]){
 
 	// exit if reach the filesize value
 	if (stat(argv[1], &file_stat) == -1) {
-        perror("reach the filesize value\n");
+        printf("reach the filesize value\n");
         exit(1);
     }
 

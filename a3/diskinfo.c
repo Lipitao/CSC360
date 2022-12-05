@@ -89,14 +89,14 @@ int main(int argc, char *argv[])
 			}
 		}
 	}
-	printf("Label of the disk:%s\n", disk_label);
+	printf("Label of the disk: %s\n", disk_label);
 	
 	
 	//Total size of disk
 	
 	int total = p[19] + (p[20] << 8);
 	int disk_size = total * 512;
-	printf("Total size of the disk:%d\n",disk_size);	
+	printf("Total size of the disk: %d\n",disk_size);	
 
 
 	//Free size of disk
@@ -121,7 +121,7 @@ int main(int argc, char *argv[])
 	}
 
 	free_size = free_size*512;
-	printf("Free size of the disk:%d\n\n",free_size);
+	printf("Free size of the disk: %d\n\n",free_size);
 
 	printf("==============\n");
 	
@@ -146,14 +146,14 @@ int main(int argc, char *argv[])
 		
 	}
 
-	printf("The number of files in the disk:%d\n\n",file_num);
+	printf("The number of files in the disk: %d\n\n",file_num);
 	printf("=============\n");
 
 	int fat_num = p[16];
-	printf("Number of FAT copies:%d\n",fat_num);
+	printf("Number of FAT copies: %d\n",fat_num);
 
 	int sec_per_fat = p[22] + (p[23] <<8);
-	printf("Sectors per FAT:%d\n\n",sec_per_fat);
+	printf("Sectors per FAT: %d\n",sec_per_fat);
 	
 	//p[0] = 0x00; // an example to manipulate the memory, be careful when you try to uncomment this line because your image will be modified
 	
