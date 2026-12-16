@@ -1,0 +1,13 @@
+# Build products
+*.o
+*.exe
+/01-process-manager/pman
+/01-process-manager/background_workload
+/02-threaded-service-simulation/ACS
+/03-fat12-filesystem/diskinfo
+/03-fat12-filesystem/disklist
+/03-fat12-filesystem/diskget
+/03-fat12-filesystem/diskput
+build/
+.DS_Store
+*~
